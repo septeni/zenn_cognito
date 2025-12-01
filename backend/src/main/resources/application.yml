@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: zenn-cognito
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      connection-test-query: SELECT 1
+      maximum-pool-size: 4
+      minimum-idle: 10
+      leak-detection-threshold: 120000
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${COGNITO_JWT_URI}
+
+cognito:
+  clientId: ${COGNITO_CLIENT_ID}
+  clientSecret: ${COGNITO_CLIENT_SECRET}
+  userPoolId: ${COGNITO_USER_POOL_ID}
+

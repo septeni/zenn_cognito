@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    image: openjdk:21-jdk-slim
+    working_dir: /app
+    command: ./gradlew bootRun
+    container_name: backend
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE}
+      DATABASE_URL: jdbc:mysql://db:3306/zenn_cognito
+      DATABASE_USER: root
+      DATABASE_PASSWORD: root
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_JWT_URI: ${COGNITO_JWT_URI}
+    volumes:
+      - ./backend:/app
+      - zenn-cognito-gradle_cache:/root/.gradle/caches
+      - zenn-cognito-gradle:/app/.gradle
+      - ~/.aws:/root/.aws:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: zenn_cognito
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: "mysqladmin ping -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD"
+      timeout: 1s
+      interval: 1s
+      retries: 40
+    volumes:
+      - zenn-cognito-db-data:/var/lib/mysql
+
+volumes:
+  zenn-cognito-db-data:
+  zenn-cognito-gradle:
+  zenn-cognito-gradle_cache:
